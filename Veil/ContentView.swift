@@ -131,6 +131,11 @@ struct SettingsView: View {
             .pickerStyle(.segmented)
 
             VStack(alignment: .leading, spacing: 6) {
+                Text("Claude (Anthropic) API key").font(.caption).foregroundStyle(.secondary)
+                SecureField("sk-ant-…", text: $state.claudeKey)
+                    .textFieldStyle(.roundedBorder)
+            }
+            VStack(alignment: .leading, spacing: 6) {
                 Text("OpenAI API key").font(.caption).foregroundStyle(.secondary)
                 SecureField("sk-…", text: $state.openAIKey)
                     .textFieldStyle(.roundedBorder)

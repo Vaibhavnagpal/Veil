@@ -2,6 +2,7 @@ import Foundation
 
 /// Which vision-capable backend to talk to.
 enum AIProvider: String, CaseIterable, Identifiable {
+    case claude = "Claude"
     case openAI = "OpenAI"
     case gemini = "Gemini"
     var id: String { rawValue }
@@ -32,9 +33,48 @@ struct AIService {
         guard !apiKey.isEmpty else { throw AIError.missingKey }
         let base64 = imageJPEG.base64EncodedString()
         switch provider {
+        case .claude: return try await askClaude(question: question, base64: base64)
         case .openAI: return try await askOpenAI(question: question, base64: base64)
         case .gemini: return try await askGemini(question: question, base64: base64)
         }
+    }
+
+    // MARK: - Claude (Anthropic Messages API)
+
+    private func askClaude(question: String, base64: String) async throws -> String {
+        var req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(apiKey, forHTTPHeaderField: "x-api-key")
+        req.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+
+        let body: [String: Any] = [
+            // Swap for any current vision-capable model you have access to.
+            "model": "claude-sonnet-5-5",
+            "max_tokens": 1000,
+            "system": Self.systemPrompt,
+            "messages": [
+                ["role": "user", "content": [
+                    ["type": "text", "text": question],
+                    ["type": "image", "source": [
+                        "type": "base64",
+                        "media_type": "image/jpeg",
+                        "data": base64
+                    ]]
+                ]]
+            ]
+        ]
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        try Self.checkHTTP(resp, data)
+
+        guard
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let content = json["content"] as? [[String: Any]],
+            let text = content.first(where: { ($0["type"] as? String) == "text" })?["text"] as? String
+        else { throw AIError.decoding }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static let systemPrompt =

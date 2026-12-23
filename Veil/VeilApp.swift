@@ -12,6 +12,7 @@ struct VeilApp: App {
     }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: OverlayPanel?
     private let state = AppState()
@@ -24,7 +25,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         buildPanel()
 
         HotKeyManager.shared.register { [weak self] in
-            self?.togglePanel()
+            // Carbon delivers the hotkey on the main thread; hop onto the
+            // main actor so we can touch the panel safely.
+            MainActor.assumeIsolated {
+                self?.togglePanel()
+            }
         }
 
         showPanel()

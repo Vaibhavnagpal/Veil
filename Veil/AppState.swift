@@ -9,8 +9,9 @@ import Combine
 @MainActor
 final class AppState: ObservableObject {
 
-    @AppStorage("provider") var providerRaw: String = AIProvider.openAI.rawValue
+    @AppStorage("provider") var providerRaw: String = AIProvider.claude.rawValue
 
+    @Published var claudeKey: String { didSet { KeychainStore.set(claudeKey, for: "claudeKey") } }
     @Published var openAIKey: String { didSet { KeychainStore.set(openAIKey, for: "openAIKey") } }
     @Published var geminiKey: String { didSet { KeychainStore.set(geminiKey, for: "geminiKey") } }
 
@@ -21,6 +22,7 @@ final class AppState: ObservableObject {
     init() {
         // Direct assignment in init does not fire didSet, so loading from
         // the Keychain here won't trigger a redundant write-back.
+        claudeKey = KeychainStore.get("claudeKey")
         openAIKey = KeychainStore.get("openAIKey")
         geminiKey = KeychainStore.get("geminiKey")
     }
@@ -31,7 +33,11 @@ final class AppState: ObservableObject {
     }
 
     var activeKey: String {
-        provider == .openAI ? openAIKey : geminiKey
+        switch provider {
+        case .claude: return claudeKey
+        case .openAI: return openAIKey
+        case .gemini: return geminiKey
+        }
     }
 
     func captureAndAsk() {
