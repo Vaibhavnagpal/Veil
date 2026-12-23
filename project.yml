@@ -1,0 +1,30 @@
+# XcodeGen spec — run `xcodegen generate` to produce Veil.xcodeproj.
+# Install XcodeGen with:  brew install xcodegen
+name: Veil
+options:
+  bundleIdPrefix: com.yourname
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+targets:
+  Veil:
+    type: application
+    platform: macOS
+    sources:
+      - path: Veil
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.Veil
+        INFOPLIST_FILE: Veil/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Veil/Veil.entitlements
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        # Set to your Apple Developer Team ID for signing, or leave blank
+        # and let Xcode use "Sign to Run Locally".
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Automatic
+    # ScreenCaptureKit, Carbon, AppKit, SwiftUI, Security are all system
+    # frameworks linked automatically by the Swift importer.
