@@ -8,7 +8,7 @@ import Security
 /// end up in a committed file.
 enum KeychainStore {
 
-    private static let service = "com.yourname.Veil"
+    private static let service = "com.vaibhavnagpal.Veil"
 
     static func set(_ value: String, for account: String) {
         let base: [String: Any] = [

@@ -2,7 +2,7 @@
 # Install XcodeGen with:  brew install xcodegen
 name: Veil
 options:
-  bundleIdPrefix: com.yourname
+  bundleIdPrefix: com.vaibhavnagpal
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
@@ -15,7 +15,7 @@ targets:
       - path: Veil
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.Veil
+        PRODUCT_BUNDLE_IDENTIFIER: com.vaibhavnagpal.Veil
         INFOPLIST_FILE: Veil/Info.plist
         CODE_SIGN_ENTITLEMENTS: Veil/Veil.entitlements
         MARKETING_VERSION: "1.0"
